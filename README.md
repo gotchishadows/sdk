@@ -11,16 +11,16 @@ Requires Node.js 20 or later. From this checkout, run:
 ```sh
 npm ci
 npm test
-node examples/inspect-shadow.mjs 21
+node examples/inspect-shadow.mjs 5471
 ```
 
-To use the local package in another project, run `npm pack` here, then `npm install /path/to/gotchishadows-sdk-0.1.0.tgz` there.
+To use the local package in another project, run `npm pack` here, then `npm install /path/to/gotchishadows-sdk-0.1.1.tgz` there.
 
 ```ts
 import {createShadowClient, decodeShadowSprite, renderShadowSvg} from '@gotchishadows/sdk';
 
 const shadows = createShadowClient();
-const shadow = await shadows.getShadow(21);
+const shadow = await shadows.getShadow(5471);
 
 console.log(shadow.owner, shadow.wallet, shadow.metadata.attributes);
 

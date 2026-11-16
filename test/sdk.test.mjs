@@ -9,12 +9,13 @@ import {
 
 const address = '0x1111111111111111111111111111111111111111';
 const wallet = '0x2222222222222222222222222222222222222222';
+const sampleShadowId = 5471;
 const record = '01000404020101';
 const blank = '010000';
 const dataUri = (media, text) => `data:${media};base64,${Buffer.from(text).toString('base64')}`;
 const jsonUri = object => dataUri('application/json', JSON.stringify(object));
 const animation = dataUri('text/html', `<script>const d={h:["${record}","${record}"],l:["${blank}","${blank}"],e:["${blank}","${blank}"],m:"${blank}"};</script>`);
-const tokenUri = jsonUri({name: 'Shadow #21', image: 'data:image/svg+xml;base64,', animation_url: animation,
+const tokenUri = jsonUri({name: `Shadow #${sampleShadowId}`, image: 'data:image/svg+xml;base64,', animation_url: animation,
   attributes: [{trait_type: 'Level', value: 1}]});
 const agentUri = jsonUri({name: 'Shadowy', services: [{name: 'MCP', endpoint: 'https://example.com/mcp'}]});
 
@@ -27,7 +28,7 @@ function fixture({chain = '0x1237', binding = collectionAddress, inventoryStatus
       assert.equal(url.searchParams.get('address'), address);
       return Response.json({
         address, collection: collectionAddress, chainId: 4663, block: '10',
-        total: 1, page: 1, pages: 1, ids: [21],
+        total: 1, page: 1, pages: 1, ids: [sampleShadowId],
       }, {status: inventoryStatus});
     }
     const {id, method, params} = await request.json();
@@ -42,7 +43,7 @@ function fixture({chain = '0x1237', binding = collectionAddress, inventoryStatus
     const result = {
       ownerOf: to === agentRegistryAddress ? agentAdapterAddress : address, balanceOf: 1n,
       walletOf: wallet, tokenURI: to === agentAdapterAddress ? agentUri : tokenUri,
-      bindingOf: [0, binding, 21n], getAgentWallet: wallet,
+      bindingOf: [0, binding, BigInt(sampleShadowId)], getAgentWallet: wallet,
     }[functionName];
     return Response.json({jsonrpc: '2.0', id, result: encodeFunctionResult({abi, functionName, result})});
   };
@@ -50,8 +51,9 @@ function fixture({chain = '0x1237', binding = collectionAddress, inventoryStatus
 }
 
 test('reads Shadow data at a single block and renders canonical pixels', async () => {
-  const {sdk} = fixture();
-  const shadow = await sdk.getShadow(21);
+  const {sdk, calls} = fixture();
+  const shadow = await sdk.getShadow(sampleShadowId);
+  assert.ok(calls.every(({args}) => args[0] === BigInt(sampleShadowId)));
   assert.equal(shadow.owner.toLowerCase(), address);
   assert.equal(shadow.wallet.toLowerCase(), wallet);
   assert.equal(shadow.blockNumber, 10n);
@@ -66,7 +68,7 @@ test('reads Shadow data at a single block and renders canonical pixels', async (
 test('reads owned counts and IDs without turning an unavailable inventory into an empty one', async () => {
   const {sdk} = fixture();
   assert.equal(await sdk.getOwnedCount(address), 1n);
-  assert.deepEqual((await sdk.listOwnedShadows(address)).ids, [21]);
+  assert.deepEqual((await sdk.listOwnedShadows(address)).ids, [sampleShadowId]);
   await assert.rejects(fixture({inventoryStatus: 503}).sdk.listOwnedShadows(address), /503/);
 });
 
@@ -75,7 +77,7 @@ test('checks the ERC-8004 binding before returning a profile and preserves large
   const id = 9_007_199_254_740_993n;
   const agent = await sdk.getAgent(String(id));
   assert.equal(agent.agentId, id);
-  assert.equal(agent.shadowId, 21);
+  assert.equal(agent.shadowId, sampleShadowId);
   assert.equal(agent.walletLinked, true);
   assert.deepEqual(agent.profile.services, [{name: 'MCP', endpoint: 'https://example.com/mcp'}]);
   assert.ok(calls.some(call => call.functionName === 'bindingOf' && call.args[0] === id));
@@ -85,7 +87,7 @@ test('checks the ERC-8004 binding before returning a profile and preserves large
 
 test('rejects the wrong network and malformed sprite data', async () => {
   const {sdk, calls} = fixture({chain: '0x1'});
-  await assert.rejects(sdk.getShadow(21), /Expected Robinhood Chain/);
+  await assert.rejects(sdk.getShadow(sampleShadowId), /Expected Robinhood Chain/);
   assert.equal(calls.length, 0);
   await assert.rejects(sdk.getShadow(0), /1 to 10000/);
   const malformed = animation.replace(/.*/, dataUri('text/html', 'const d={h:["01000804020101","010000"]};'));
