@@ -1,0 +1,18 @@
+{
+  "name": "@gotchishadows/sdk",
+  "version": "0.1.0",
+  "description": "Build with Gotchi Shadows on Robinhood Chain",
+  "type": "module",
+  "license": "MIT",
+  "repository": {"type": "git", "url": "git+https://github.com/gotchishadows/sdk.git"},
+  "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}},
+  "files": ["dist", "examples"],
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test",
+    "prepack": "npm run build"
+  },
+  "dependencies": {"viem": "2.57.10"},
+  "devDependencies": {"typescript": "5.9.3"}
+}
