@@ -1,3 +1,5 @@
+import {createActionClient} from './actions.js';
+import {createAgentClient} from './agent.js';
 import {createPublicClient, getAddress, http, isAddressEqual, zeroAddress, type Address} from 'viem';
 import {agentAdapterAbi, agentAdapterAddress, agentRegistryAbi, agentRegistryAddress, collectionAbi, collectionAddress, robinhood} from './contracts.js';
 import {parseInlineJSON, parseShadowMetadata} from './metadata.js';
@@ -65,6 +67,7 @@ interface InventoryPage {
 export function createShadowClient(options: ShadowClientOptions = {}) {
   const client = createPublicClient({
     chain: robinhood,
+    ccipRead: false,
     transport: http(options.rpcUrl, options.fetch ? {fetchFn: options.fetch} : {}),
   });
   const fetchInventory = options.fetch ?? globalThis.fetch;
@@ -85,6 +88,8 @@ export function createShadowClient(options: ShadowClientOptions = {}) {
   }
 
   return {
+    actions: createActionClient({siteUrl: options.siteUrl, fetch: options.fetch}),
+    launchpad: createAgentClient({siteUrl: options.siteUrl, fetch: options.fetch}),
     async getOwnership(id: number) {
       const tokenId = shadowId(id);
       return readOwnership(tokenId, await snapshot());

@@ -1,18 +1,61 @@
 {
   "name": "@gotchishadows/sdk",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "description": "Build with Gotchi Shadows on Robinhood Chain",
   "type": "module",
   "license": "MIT",
-  "repository": {"type": "git", "url": "git+https://github.com/gotchishadows/sdk.git"},
-  "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}},
-  "files": ["dist", "examples"],
-  "engines": {"node": ">=20"},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gotchishadows/sdk.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./inbox/crypto": {
+      "types": "./protocol/inbox/e2ee.d.mts",
+      "import": "./protocol/inbox/e2ee.mjs"
+    },
+    "./inbox/core": {
+      "types": "./protocol/inbox/core.d.mts",
+      "import": "./protocol/inbox/core.mjs"
+    },
+    "./inbox/signature": {
+      "types": "./protocol/inbox/signature.d.mts",
+      "import": "./protocol/inbox/signature.mjs"
+    },
+    "./private-swaps/funding": {
+      "types": "./protocol/private-swap/funding-bridge.d.mts",
+      "import": "./protocol/private-swap/funding-bridge.mjs"
+    },
+    "./private-swaps/core": {
+      "types": "./protocol/private-swap/funding-core.d.mts",
+      "import": "./protocol/private-swap/funding-core.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "examples",
+    "protocol"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc",
     "test": "npm run build && node --test",
     "prepack": "npm run build"
   },
-  "dependencies": {"viem": "2.57.10"},
-  "devDependencies": {"typescript": "5.9.3"}
+  "dependencies": {
+    "@vercel/blob": "2.8.0",
+    "viem": "2.58.13"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "zod": "4.6.7",
+    "ws": "8.23.2"
+  }
 }
