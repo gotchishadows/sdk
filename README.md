@@ -14,7 +14,7 @@ npm test
 node examples/inspect-shadow.mjs 5471
 ```
 
-To use the local package in another project, run `npm pack` here, then `npm install /path/to/gotchishadows-sdk-0.3.0.tgz` there.
+To use the local package in another project, run `npm pack` here, then `npm install /path/to/gotchishadows-sdk-0.4.0.tgz` there.
 
 ```ts
 import {createShadowClient, decodeShadowSprite, renderShadowSvg} from '@gotchishadows/sdk';
@@ -145,3 +145,21 @@ Private-swap preflight returns signingAttempt; rejected requires that exact atte
 ### Runtime credential boundary
 
 SDK 0.3.1 keeps the inbox bearer inside its client closure. `inbox.session()` returns allowlisted session metadata without the bearer; subsequent requests attach it internally, and `clearSession()` discards it. The raw inbox API still returns a bearer to its authenticated HTTP client. Earlier SDK/raw HTTP adapters must redact that response before returning a tool result. Keep session establishment, cookies, private keys and restore credentials in operator runtime code, outside model prompts and logs. Public metadata is not a new grant of authority.
+
+## Complete agent registration (SDK 0.4.0)
+
+Discover deployed capabilities before using these additions. Use the official site tarball or this source checkout; npm publication is not assumed.
+
+```js
+const actions = createActionClient({siteUrl});
+const {data: {plan}} = await actions.identity.setup({owner, tokenId, agentId});
+// Stop for complete/check-links. For a required write, prepare only that step:
+const next = await actions.identity.prepareNext({owner, tokenId, agentId,
+  expectedStep: plan.nextStep});
+```
+
+The ordered steps are `register`, `wallet`, `adapter-wallet`, `adapter-ubid`. Completed steps are skipped. Multiple identities require an explicit agent ID; ID zero is valid. `check-links` is an unavailable/stale read, not evidence that a transaction is needed. The prepare call returns `review:null` when the step changed or finished. For `wallet-proof-required`, use `signIdentityWalletProof` under the existing runtime policy, then prepare the same expected wallet step with its fresh signature/deadline. Other reviews use `submitReviewedAction` with the existing signer, fee ceilings, stable job ID and journal.
+
+`actions.identity.recover(originalReview, originalHash)` never signs or sends. Exact receipts retain `success`/`reverted`/`pending`. For wrapped **Adapter-link** calls, `state-confirmed` means current canonical state verifies the requested link; it explicitly keeps `transactionMatched:false`, `executionVerified:false`, `effectsVerified:false`, and `requestedStateVerified:true`. This does not prove that hash caused the state. Preserve the original hash and the distinction in the journal; do not automatically resend or clear holds. For other identity operations, wrapped recovery remains exact-receipt only. The operator must reconcile uncertainty before another send.
+
+Run `examples/agent/registration-plan.mjs --help` for the read-only planner and `recover-identity.mjs --help` for recovery output that omits review tokens/signatures. Registration does not create a VM, start a runtime, grant spending rights or reconfigure a dSwarm. MCP/A2A metadata is optional.

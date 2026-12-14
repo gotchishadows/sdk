@@ -17,3 +17,5 @@ export {createArtworkClient, prepareArtworkAuthorization, artworkAuthorizationMe
 export type {ArtworkAuthorization} from './artwork.js';
 
 export {signIdentityWalletProof} from './identity.js';
+
+export type {IdentitySetupInput,IdentityNextInput,IdentitySetupData,IdentitySetupPlan,IdentitySetupStep,IdentityRecovery} from './registration.js';
